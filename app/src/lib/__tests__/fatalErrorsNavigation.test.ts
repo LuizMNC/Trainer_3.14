@@ -48,6 +48,31 @@ const { FatalErrorCalculator } = await import("../../components/FatalErrorCalcul
 const { StatsView } = await import("../../components/StatsView.tsx");
 
 describe("Fase 1 — Navegação e renderização dos componentes reais", () => {
+  it("mostra as 10 últimas decisões avaliadas em ordem cronológica, sem incluir mãos sem solução", () => {
+    const history = Array.from({ length: 12 }, (_, i) => ({
+      id: String(i), timestamp: 1700000000000 + i, spotId: "100bb_btn_rfi",
+      spotName: "100BB BTN RFI", stackBb: 100, heroPosition: "BTN", spotType: "rfi",
+      hand: i === 10 ? "AKs" : "AA", chosenAction: "Raise", bestAction: "Raise",
+      status: i === 11 ? "unsolved" as const : "correct" as const, chosenFreq: 1,
+    }));
+    const markup = renderToStaticMarkup(createElement(StatsView, {
+      history, onClearHistory() {}, onPracticeSpot() {},
+    }));
+    const decisions = Array.from(markup.matchAll(/aria-label="Decisão (\d+),/g), m => Number(m[1]));
+    assert.deepEqual(decisions, [2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+    assert.match(markup, /Decisão 11, AKs, Ação principal/);
+    assert.match(markup, /Treinar este spot/);
+    assert.equal(history[0].id, "0");
+  });
+
+  it("oferece um primeiro treino sem mostrar decisões fictícias no histórico vazio", () => {
+    const markup = renderToStaticMarkup(createElement(StatsView, {
+      history: [], onClearHistory() {}, onPracticeSpot() {},
+    }));
+    assert.match(markup, /Treinar BTN vs BB/);
+    assert.doesNotMatch(markup, /aria-label="Decisão /);
+  });
+
   it("estatísticas de frequências sem EV não afirmam rentabilidade +EV e exibem Limpar tudo e filtros de revisão", () => {
     const markup = renderToStaticMarkup(createElement(StatsView, {
       history: [{ id: "frequency-only", timestamp: 1794500000000,

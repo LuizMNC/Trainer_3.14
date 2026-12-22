@@ -6,6 +6,12 @@ Aplicação web e desktop local para estudo **offline** e exclusivo de torneios 
 
 ---
 
+## Revisão das decisões de treino
+
+Em **Estatísticas → Evolução do treino**, selecione uma mão para conferir posição, stack, ação escolhida e classificação. Use **Anteriores** e **Recentes** para navegar em grupos de até dez decisões, em ordem cronológica. **Treinar este spot** abre o cenário para uma nova tentativa. A mão sorteada pode mudar.
+
+O painel considera apenas decisões MTT avaliadas. Mãos sem solução ficam fora da contagem e o histórico original é preservado. A aderência ao mix é calculada por cenário, mão e distribuição de referência, antes de qualquer arredondamento visual. Essa métrica descreve frequências de ação e não estima lucro.
+
 ## Principais Módulos (7 Domínios)
 
 1. **Treinar** (`Modo Trainer` + `Treiner Limpo`):

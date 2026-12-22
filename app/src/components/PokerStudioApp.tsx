@@ -49,21 +49,13 @@ import {
 } from "@/lib/poker/fatalErrorsStudy";
 import { getDidacticAndUnsolvedSpots } from "@/lib/curriculum";
 import type { VideoEntry } from "@/lib/rag";
-import { AiCoachView } from "./AiCoachView";
-import { CleanRangeTrainerView } from "./CleanRangeTrainerView";
 import { ComponentErrorBoundary } from "./ComponentErrorBoundary";
-import { CurriculumView } from "./CurriculumView";
-import { HandLibraryView } from "./HandLibraryView";
-import { MathIcmLab } from "./MathIcmLab";
-import { RangeExplorerView } from "./RangeExplorerView";
-import { ReplayerView } from "./ReplayerView";
 import { SettingsModal } from "./SettingsModal";
 import { AccessibilityControls } from "./AccessibilityControls";
 import { SiteTour } from "./SiteTour";
-import { type HandHistoryItem, StatsView } from "./StatsView";
+import type { HandHistoryItem } from "./StatsView";
 import { TrainerView } from "./TrainerView";
 import type { InteractiveDrillTabId } from "./InteractiveDrillsLab";
-import { FatalErrorsView } from "./FatalErrorsView";
 import { trainerNavigation, type TabId } from "@/lib/studyNavigation";
 import type { LabScenario } from "@/lib/poker/labTransfer";
 import type { ProviderId } from "@/lib/ai/types";
@@ -74,9 +66,48 @@ import { StudioMotionProvider } from "./StudioMotion";
 import { TheNerdEinstenIcon } from "./AssistantResponseCard";
 import { ACTIVE_PROVIDER_KEY, PROVIDER_IDS, PROVIDER_NAMES, emptyProviderConfig, isConfigTested, loadProviderConfigs, persistProviderConfig, removeProviderConfig, type ProviderConfig, type ProviderConfigs } from "@/lib/ai/clientStorage";
 
+const AiCoachView = lazy(() =>
+  import("./AiCoachView").then((module) => ({ default: module.AiCoachView })),
+);
+const HandLibraryView = lazy(() =>
+  import("./HandLibraryView").then((module) => ({ default: module.HandLibraryView })),
+);
+const MathIcmLab = lazy(() =>
+  import("./MathIcmLab").then((module) => ({ default: module.MathIcmLab })),
+);
+const ReplayerView = lazy(() =>
+  import("./ReplayerView").then((module) => ({ default: module.ReplayerView })),
+);
+const StatsView = lazy(() =>
+  import("./StatsView").then((module) => ({ default: module.StatsView })),
+);
+const RangeExplorerView = lazy(() =>
+  import("./RangeExplorerView").then((module) => ({ default: module.RangeExplorerView })),
+);
+const CurriculumView = lazy(() =>
+  import("./CurriculumView").then((module) => ({ default: module.CurriculumView })),
+);
+const FatalErrorsView = lazy(() =>
+  import("./FatalErrorsView").then((module) => ({ default: module.FatalErrorsView })),
+);
+const CleanRangeTrainerView = lazy(() =>
+  import("./CleanRangeTrainerView").then((module) => ({ default: module.CleanRangeTrainerView })),
+);
 const MathLab = lazy(() =>
   import("./MathLab").then((module) => ({ default: module.MathLab })),
 );
+
+function StudyPanel({ tab, children }: { tab: TabId; children: React.ReactNode }) {
+  return (
+    <main className="studio-main flex-1 w-full px-3 sm:px-5 lg:px-7 py-3 sm:py-4">
+      <ComponentErrorBoundary title="Não foi possível abrir esta área de estudo." resetKey={tab}>
+        <Suspense fallback={<p role="status" className="text-sm text-slate-300">Carregando área de estudo…</p>}>
+          {children}
+        </Suspense>
+      </ComponentErrorBoundary>
+    </main>
+  );
+}
 
 interface PokerStudioAppProps {
   spots: RangeSpot[];
@@ -988,7 +1019,7 @@ function PokerStudioAppContent({
       )}
 
       {/* Conteúdo Principal */}
-      <main className="studio-main flex-1 w-full px-3 sm:px-5 lg:px-7 py-3 sm:py-4">
+      <StudyPanel tab={activeTab}>
         {activeTab === "clean-trainer" && (
           <CleanRangeTrainerView spots={mttSpots} />
         )}
@@ -1129,7 +1160,7 @@ function PokerStudioAppContent({
             onPracticeSpot={handleLaunchDrill}
           />
         )}
-      </main>
+      </StudyPanel>
 
       <footer className="studio-footer w-full border-t border-[#1E293B] bg-[#06080E] py-3 px-3 sm:px-5 lg:px-7">
         <div className="w-full flex flex-wrap items-center justify-between gap-2 text-xs text-[#94A3B8]">

@@ -1,0 +1,123 @@
+.panel {
+  --accent: #66e6b1;
+  border: 1px solid #31423d;
+  border-radius: 1rem;
+  background: #101815;
+  color: #f1f6f4;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  container-type: inline-size;
+}
+
+.heading, .detail, .pager, .key, .key span, .panel button {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+
+.heading, .detail {
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.panel h3 {
+  font-size: 1.0625rem;
+  font-weight: 750;
+  line-height: 1.4;
+}
+
+.panel p {
+  color: #b1c2bc;
+  font-size: .875rem;
+  margin-top: .25rem;
+  overflow-wrap: anywhere;
+}
+
+.panel button {
+  cursor: pointer;
+  justify-content: center;
+  color: #e1ebe6;
+  border: 1px solid #3c5149;
+  border-radius: .625rem;
+  min-height: 2.75rem;
+  padding: .5rem .85rem;
+  font-size: .8125rem;
+  font-weight: 650;
+}
+
+.panel button:disabled {
+  opacity: .45;
+  cursor: default;
+}
+
+.panel button:hover:enabled {
+  border-color: var(--accent);
+  background: #22352f;
+}
+
+.panel button:focus-visible {
+  outline: 3px solid #f3f7ff;
+  outline-offset: 3px;
+}
+
+.panel button.start {
+  color: #06271b;
+  background: var(--accent);
+  border-color: transparent;
+}
+
+.panel button.start:hover {
+  color: #072419;
+  background: #9bf3cd;
+}
+
+.hands {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: .5rem;
+  margin: 1.25rem 0 .875rem;
+}
+
+.hands button {
+  flex-direction: column;
+  background: #16221f;
+  padding: .75rem .125rem;
+  font-size: .9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.hands button[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  background: #1b312a;
+}
+
+.key {
+  gap: .5rem 1.25rem;
+  color: #cad8d2;
+  flex-wrap: wrap;
+  font-size: .8125rem;
+}
+
+.hands svg, .key svg { color: var(--accent); }
+.hands [data-outcome="mixed"] svg, .key span:nth-child(2) svg { color: #f6ca76; }
+.hands [data-outcome="error"] svg, .key span:nth-child(3) svg { color: #ff948b; }
+
+.detail {
+  border-top: 1px solid #31423d;
+  margin-top: 1rem;
+  padding-top: 1rem;
+}
+
+.detail > div { min-width: 0; }
+
+@container (max-width: 42rem) {
+  .hands { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+@container (max-width: 26rem) {
+  .pager, .start { width: 100%; }
+  .pager button { flex: 1; padding-inline: .25rem; }
+  .hands { gap: .3rem; }
+  .hands button { font-size: .8125rem; }
+}
