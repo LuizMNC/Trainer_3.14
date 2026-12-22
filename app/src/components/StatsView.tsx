@@ -192,6 +192,11 @@ const decisionLabels = {
 
 const PAGE_SIZE = 10;
 
+// O contador dos históricos antigos reiniciava ao sair da aba Treinar.
+function decisionKey(hand: HandHistoryItem) {
+  return `${hand.timestamp}:${hand.id}`;
+}
+
 function RecentTraining({
   history,
   onPracticeSpot,
@@ -230,7 +235,7 @@ function RecentTraining({
   const current = Math.min(page, lastPage);
   const start = current * PAGE_SIZE;
   const hands = scored.slice(start, start + PAGE_SIZE).reverse();
-  const active = hands.find((hand) => hand.id === selectedId) ?? hands[hands.length - 1];
+  const active = hands.find((hand) => decisionKey(hand) === selectedId) ?? hands[hands.length - 1];
   const correct = hands.filter((hand) => hand.status === "correct").length;
   const mixed = hands.filter((hand) => hand.status === "mixed").length;
 
@@ -265,11 +270,11 @@ function RecentTraining({
           return (
             <button
               type="button"
-              key={hand.id}
-              aria-pressed={hand.id === active.id}
+              key={decisionKey(hand)}
+              aria-pressed={hand === active}
               aria-label={`Decisão ${scored.length - start - hands.length + index + 1}, ${hand.hand}, ${decisionLabels[hand.status]}`}
               data-outcome={hand.status}
-              onClick={() => setSelectedId(hand.id)}
+              onClick={() => setSelectedId(decisionKey(hand))}
             >
               <Icon size={16} aria-hidden />
               {hand.hand}

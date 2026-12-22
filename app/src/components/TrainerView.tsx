@@ -860,6 +860,8 @@ export function TrainerView({
   ]);
 
   useEffect(() => {
+    // A seleção explícita deve usar os filtros já restaurados da sessão.
+    if (!hasHydratedTrainerSession) return;
     if (requestedSpotId) {
       const resolved = resolveActiveMttSpot(requestedSpotId, canonicalSpots);
       if (resolved.spot) {
@@ -895,7 +897,6 @@ export function TrainerView({
       }
       return;
     }
-    if (!hasHydratedTrainerSession) return;
     if (
       shouldKeepLaunchedDrill(
         launchedSelectionRef.current,
@@ -1017,7 +1018,7 @@ export function TrainerView({
       }
 
       onRecordHistory({
-        id: `attempt-${attemptSeqRef.current}`,
+        id: `attempt-${attemptSeqRef.current}-${nowTs}`,
         timestamp: nowTs,
         spotId: currentSpot.spotId,
         spotName: currentSpot.name,
