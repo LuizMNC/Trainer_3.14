@@ -1,0 +1,222 @@
+aside.sidebar {
+  container-type: inline-size;
+  --mint: #63e7af;
+  --muted: #aabbb4;
+  --line: #23322c;
+  padding: 20px 12px 14px;
+  background: #0b100f;
+  border-color: var(--line);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 8px 28px;
+}
+
+.mark {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  color: var(--mint);
+}
+
+.wordmark strong {
+  display: block;
+  font-weight: 800;
+  font-size: min(1.4375rem, 14cqi);
+  letter-spacing: -.045em;
+  line-height: 1.1;
+}
+
+.wordmark strong span {
+  color: var(--mint);
+}
+
+.wordmark small {
+  display: block;
+  margin-top: 4px;
+  font-size: .6875rem;
+  color: var(--muted);
+}
+
+.nav {
+  display: grid;
+  gap: 4px;
+}
+
+.sidebar button {
+  display: flex;
+  align-items: center;
+  position: relative;
+  padding: 8px 12px;
+  min-height: 46px;
+  gap: 12px;
+  color: #c3cec9;
+  font-size: .875rem;
+  line-height: 1.25;
+  font-weight: 550;
+  text-align: left;
+  border-radius: 9px;
+  transition: background-color 140ms ease-out, color 140ms ease-out;
+}
+
+.sidebar button svg {
+  flex: none;
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.75;
+  color: var(--muted);
+}
+
+.sidebar button:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 1px;
+}
+
+.sidebar button:hover {
+  color: #f4fff9;
+  background: #19241f;
+}
+
+.sidebar button[aria-current="page"] {
+  color: var(--mint);
+  background: #143126;
+  font-weight: 700;
+}
+
+.nav button[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  height: 20px;
+  width: 3px;
+  background: currentColor;
+  border-radius: 0 3px 3px 0;
+}
+
+.sidebar button:is([aria-current], :hover) svg {
+  color: inherit;
+}
+
+.sidebar button:active {
+  background: #244536;
+}
+
+.label {
+  overflow-wrap: anywhere;
+}
+
+.shortLabel {
+  display: none;
+}
+
+.count {
+  margin-inline-start: auto;
+  color: var(--muted);
+  font-size: .75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.sidebar .collapse {
+  margin-top: auto;
+  font-size: .8125rem;
+  color: var(--muted);
+}
+
+/* A coluna de 76 px é usada tanto no tablet quanto no modo recolhido. */
+@container (max-width: 76px) {
+  .wordmark, .count, .label, .collapse span {
+    display: none;
+  }
+
+  .brand, .sidebar button {
+    justify-content: center;
+    margin-inline: 0;
+  }
+
+  .sidebar button:is(:hover, :focus-visible)::after {
+    content: attr(aria-label);
+    position: absolute;
+    left: 100%;
+    z-index: 1;
+    margin-left: 6px;
+    padding: 7px 12px;
+    color: #fff;
+    background: #1b2b24;
+    border: 1px solid #364d42;
+    border-radius: 6px;
+    font-size: .8125rem;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 1099px) {
+  .sidebar .collapse {
+    display: none;
+  }
+}
+
+@media (min-width: 640px) and (max-height: 560px) {
+  aside.sidebar {
+    overflow-y: auto;
+  }
+
+  .brand {
+    margin-bottom: 12px;
+  }
+}
+
+@media (max-width: 639px) {
+  aside.sidebar {
+    height: calc(70px + env(safe-area-inset-bottom));
+    padding: 5px 4px calc(5px + env(safe-area-inset-bottom));
+  }
+
+  .brand, .count {
+    display: none;
+  }
+
+  .nav {
+    grid-template-columns: repeat(7, minmax(max-content, 1fr));
+    overflow-x: auto;
+    gap: 1px;
+  }
+
+  .nav button {
+    flex-direction: column;
+    justify-content: center;
+    min-height: 58px;
+    min-width: 43px;
+    gap: 5px;
+    padding: 4px 1px;
+    font-size: min(.6875rem, 3.2vw);
+    font-weight: 600;
+  }
+
+  .nav button:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .nav button[aria-current="page"]::before {
+    inset: 0 auto auto;
+    width: 20px;
+    height: 3px;
+    border-radius: 0 0 3px 3px;
+  }
+}
+
+@media (max-width: 559px) {
+  .label { display: none; }
+  .shortLabel { display: inline; }
+}
+
+@media (forced-colors: active) {
+  .nav button[aria-current="page"] {
+    outline: 2px solid Highlight;
+    outline-offset: -4px;
+  }
+
+  .sidebar button:focus-visible { outline-color: ButtonText; }
+}

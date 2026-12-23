@@ -20,6 +20,9 @@ import {
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
+    if (specifier.endsWith(".css")) {
+      return { url: "data:text/javascript,export default new Proxy({},{get:(_,p)=>String(p)});", shortCircuit: true };
+    }
     let candidate: string | null = null;
     if (specifier.startsWith("@/")) {
       candidate = path.resolve("src", specifier.slice(2));
@@ -165,6 +168,9 @@ describe("Personalização da mesa e oponentes cientistas (TreinerLM)", () => {
       markup.includes("#7A1F3D") || markup.includes("2C1018") || markup.includes("radial-gradient"),
       "Cor personalizada do feltro/aro deve ser aplicada na mesa",
     );
+    // Tanto os códigos do board quanto os símbolos da mão usam a mesma paleta.
+    assert.equal(markup.match(/text-\[#C8232C\]/g)?.length, 3);
+    assert.equal(markup.match(/text-\[#17191E\]/g)?.length, 2);
     assert.match(markup, /Você/);
     for (const scientist of [
       "Newton",

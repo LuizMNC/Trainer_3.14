@@ -99,7 +99,7 @@ const MathLab = lazy(() =>
 
 function StudyPanel({ tab, children }: { tab: TabId; children: React.ReactNode }) {
   return (
-    <main className="studio-main flex-1 w-full px-3 sm:px-5 lg:px-7 py-3 sm:py-4">
+    <main id="study-content" tabIndex={-1} className="studio-main flex-1 w-full px-3 sm:px-5 lg:px-7 py-3 sm:py-4">
       <ComponentErrorBoundary title="Não foi possível abrir esta área de estudo." resetKey={tab}>
         <Suspense fallback={<p role="status" className="text-sm text-slate-300">Carregando área de estudo…</p>}>
           {children}
@@ -524,6 +524,7 @@ function PokerStudioAppContent({
 
   return (
     <div className="treiner-theme studio-shell min-h-screen flex flex-col" data-sidebar-collapsed={sidebarCollapsed}>
+      <a href="#study-content" className="studio-skip">Pular para o conteúdo</a>
       <StudioSidebar items={domainNavItems} activeDomain={activeDomain} collapsed={sidebarCollapsed} onToggle={() => setSidebarCollapsed((value) => !value)} onNavigate={setActiveTab} />
       {/* Aviso de Estudo Offline (compacto e recolhível) */}
       {showOfflineNotice ? (
@@ -562,7 +563,7 @@ function PokerStudioAppContent({
       )}
 
       {/* Header / Navbar Preto, Azul e Vermelho */}
-      <header className="studio-header relative lg:sticky top-0 z-30 border-b border-[#1E293B] bg-[#06080E]/95 backdrop-blur-md shadow-[0_6px_28px_rgba(0,0,0,0.65)]">
+      <header data-domain={activeDomain} className="studio-header relative lg:sticky top-0 z-30 border-b border-[#1E293B] bg-[#06080E]/95 backdrop-blur-md shadow-[0_6px_28px_rgba(0,0,0,0.65)]">
         <div className="studio-header-inner">
           <div className="studio-header-row">
             {/* Logo */}
@@ -597,10 +598,11 @@ function PokerStudioAppContent({
             </div>
 
             {/* Botões de utilidade */}
-            <div className="flex flex-wrap items-center gap-1.5 2xl:order-3">
+            <div className="studio-utilities flex flex-wrap items-center gap-1.5">
               <AccessibilityControls />
               <button
                 type="button"
+                aria-label="Acesso rápido"
                 aria-expanded={showQuickHub}
                 onClick={() => setShowQuickHub((v) => !v)}
                 className={`flex min-h-9 items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition ${
@@ -620,6 +622,7 @@ function PokerStudioAppContent({
               </button>
               <button
                 type="button"
+                aria-label="Fazer um tour"
                 onClick={() => setTourOrigin(activeTab)}
                 className="flex min-h-9 items-center gap-1.5 rounded-xl border border-[#2563EB]/50 bg-[#2563EB]/15 px-2.5 py-1.5 text-xs font-semibold text-[#93C5FD] hover:bg-[#2563EB]/25"
               >
@@ -629,6 +632,7 @@ function PokerStudioAppContent({
               </button>
               <button
                 data-tour="settings"
+                aria-label={`Configurar ${ASSISTANT_NAME}`}
                 type="button"
                 onClick={() => setSettingsOpen(true)}
                 className={`flex min-h-9 items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition ${
@@ -650,6 +654,7 @@ function PokerStudioAppContent({
               {authEnabled && (
                 <button
                   type="button"
+                  aria-label="Sair"
                   onClick={handleLogout}
                   disabled={loggingOut}
                   title="Encerrar sessão e voltar para a tela de senha"
@@ -667,7 +672,7 @@ function PokerStudioAppContent({
         </div>
 
         {/* Sub-barra Contextual de Submódulos por Domínio */}
-        <div className="border-t border-[#141D2F] bg-[#070A12] px-3 sm:px-5 lg:px-7 py-1.5">
+        <div className="studio-subnav">
           <div
             className={`${
               activeDomain === "treinar" ? "flex" : "hidden"
@@ -676,6 +681,7 @@ function PokerStudioAppContent({
             <button
               type="button"
               data-tour="trainer"
+              aria-pressed={activeTab === "trainer"}
               onClick={() => setActiveTab("trainer")}
               className={`min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold border transition ${
                 activeTab === "trainer"
@@ -689,6 +695,7 @@ function PokerStudioAppContent({
             <button
               type="button"
               data-tour="clean-trainer"
+              aria-pressed={activeTab === "clean-trainer"}
               onClick={() => setActiveTab("clean-trainer")}
               className={`min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold border transition ${
                 activeTab === "clean-trainer"
@@ -709,6 +716,7 @@ function PokerStudioAppContent({
             <button
               type="button"
               data-tour="math"
+              aria-pressed={activeTab === "math"}
               onClick={() => setActiveTab("math")}
               className={`min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold border transition ${
                 activeTab === "math"
@@ -722,6 +730,7 @@ function PokerStudioAppContent({
             <button
               type="button"
               data-tour="math-lab"
+              aria-pressed={activeTab === "math-lab"}
               onClick={() => setActiveTab("math-lab")}
               className={`min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold border transition ${
                 activeTab === "math-lab"
@@ -742,6 +751,7 @@ function PokerStudioAppContent({
             <button
               type="button"
               data-tour="curriculum"
+              aria-pressed={activeTab === "curriculum"}
               onClick={() => setActiveTab("curriculum")}
               className={`min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold border transition ${
                 activeTab === "curriculum"
@@ -755,6 +765,7 @@ function PokerStudioAppContent({
             <button
               type="button"
               data-tour="fatal-errors"
+              aria-pressed={activeTab === "fatal-errors"}
               onClick={() => setActiveTab("fatal-errors")}
               className={`min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold border transition ${
                 activeTab === "fatal-errors"
@@ -769,6 +780,7 @@ function PokerStudioAppContent({
             <button
               type="button"
               data-tour="coach"
+              aria-pressed={activeTab === "coach"}
               onClick={() => setActiveTab("coach")}
               className={`min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold border transition ${
                 activeTab === "coach"

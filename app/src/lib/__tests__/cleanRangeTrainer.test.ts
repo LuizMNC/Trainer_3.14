@@ -11,6 +11,9 @@ import { POSITIONS_8MAX, type RangeSpot, type RangesDataset } from "../poker.ts"
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
+    if (specifier.endsWith(".css")) {
+      return { url: "data:text/javascript,export default new Proxy({},{get:(_,p)=>String(p)});", shortCircuit: true };
+    }
     let candidate: string | null = null;
     if (specifier.startsWith("@/")) {
       candidate = path.resolve("src", specifier.slice(2));

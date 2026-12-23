@@ -4,7 +4,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   AlertTriangle,
   BookOpen,
-  Brain,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
@@ -16,7 +15,6 @@ import {
   Lock,
   Minimize2,
   Palette,
-  Play,
   RefreshCw,
   RotateCcw,
   Scale,
@@ -1484,8 +1482,7 @@ export function TrainerView({
         {/* Barra Superior Compacta: Alternador Mesa de Decisão vs Treinos Interativos & Sessão */}
         <div className="trainer-session-bar">
           <div className="flex flex-wrap items-center gap-3">
-            <div>
-              <p className="trainer-eyebrow">TREINADOR PRÁTICO · ESTUDO ATIVO</p>
+            <div className={isTraining ? "" : "sr-only"}>
               <h2 data-trainer-focus tabIndex={-1} className="trainer-session-title">
                 {isTraining
                   ? "Sessão Imersiva de Treino"
@@ -1496,9 +1493,10 @@ export function TrainerView({
             </div>
 
             {!isTraining && (
-              <div className="flex flex-wrap items-center gap-1.5 rounded-xl bg-[#05070B] border border-[#1E293B] p-1">
+              <div className="trainer-modes">
                 <button
                   type="button"
+                  aria-pressed={subView === "table"}
                   onClick={() => setSubView("table")}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${
                     subView === "table"
@@ -1507,10 +1505,12 @@ export function TrainerView({
                   }`}
                 >
                   <Target className="w-3.5 h-3.5" />
-                  Mesa de Decisão
+                  Mesa<span className="hidden md:inline"> de decisão</span>
                 </button>
                 <button
                   type="button"
+                  aria-pressed={subView === "interactive"}
+                  title="Treinos Interativos e Daily Dose"
                   onClick={() => setSubView("interactive")}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${
                     subView === "interactive"
@@ -1519,7 +1519,7 @@ export function TrainerView({
                   }`}
                 >
                   <Layers className="w-3.5 h-3.5" />
-                  Treinos Interativos &amp; Daily Dose (6 Modos)
+                  Treinos<span className="hidden md:inline"> interativos</span>
                 </button>
               </div>
             )}
@@ -1529,6 +1529,7 @@ export function TrainerView({
             <button
               type="button"
               onClick={() => setShowAppearancePanel((open) => !open)}
+              aria-label="Personalizar mesa"
               aria-expanded={showAppearancePanel}
               className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
                 showAppearancePanel
@@ -1546,7 +1547,7 @@ export function TrainerView({
               />
             </button>
             <label className="trainer-motion-label">
-              Animações
+              <span>Animações</span>
               <select
                 aria-label="Velocidade das animações"
                 value={motion}
@@ -1583,12 +1584,12 @@ export function TrainerView({
               subView === "table" && (
                 <button
                   data-trainer-start
+                  aria-label="Tela cheia"
                   type="button"
                   onClick={startTraining}
                   className="trainer-start-button"
                 >
-                  <Play size={16} fill="currentColor" />
-                  Tela cheia
+                  <span>Tela cheia</span>
                   <Expand size={15} />
                 </button>
               )
@@ -2007,6 +2008,7 @@ export function TrainerView({
                   <div className="grid grid-cols-2 gap-1.5 bg-[#05070B] border border-[#1E293B] p-1 rounded-xl">
                     <button
                       type="button"
+                      aria-pressed={trainerMode === "GTO_TECHNICAL"}
                       onClick={() => handleModeSwitch("GTO_TECHNICAL")}
                       className={`flex flex-col items-start px-2.5 py-2 rounded-lg text-left transition ${
                         trainerMode === "GTO_TECHNICAL"
@@ -2024,6 +2026,7 @@ export function TrainerView({
                     </button>
                     <button
                       type="button"
+                      aria-pressed={trainerMode === "LEARNING"}
                       onClick={() => handleModeSwitch("LEARNING")}
                       className={`flex flex-col items-start px-2.5 py-2 rounded-lg text-left transition ${
                         trainerMode === "LEARNING"
@@ -2469,7 +2472,7 @@ export function TrainerView({
               {/* COLUNA CENTRAL: Mesa + Botões de Ação + Feedback Enxuto Pós-Decisão */}
               <div className="trainer-table-column order-1 xl:order-2 flex flex-col gap-3 min-w-0">
                 {/* Cabeçalho Compacto do Spot */}
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#0A0E17] border border-[#1E293B] px-3.5 py-2.5">
+                <div className="trainer-spot">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5 mb-0.5">
                       <span
@@ -2482,47 +2485,49 @@ export function TrainerView({
                         {currentSpot.referenceStrategy.assumptions?.icmMode ?? "chipEV"}
                       </span>
                     </div>
-                    <h3 className="text-sm sm:text-base font-bold text-[#F8FAFC] truncate">
-                      {currentSpot.name}
-                    </h3>
+                    <div className="spot-picker">
+                      <h3>{currentSpot.name}</h3>
+                      <ChevronDown size={17} aria-hidden="true" />
+                      <select
+                        aria-label="Selecionar spot"
+                        value={currentSpot.spotId}
+                        onChange={(e) => {
+                          const found = filteredSpots.find(
+                            (s) => s.spotId === e.target.value,
+                          );
+                          if (found) dealSpecificSpot(found);
+                        }}
+                        className="spot-select"
+                      >
+                        {filteredSpots.map((s) => (
+                          <option key={s.spotId} value={s.spotId}>
+                            {s.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
                   </div>
-
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <select
-                      aria-label="Selecionar spot"
-                      value={currentSpot.spotId}
-                      onChange={(e) => {
-                        const found = filteredSpots.find(
-                          (s) => s.spotId === e.target.value,
-                        );
-                        if (found) dealSpecificSpot(found);
-                      }}
-                      className="max-w-[165px] sm:max-w-[210px] rounded-lg bg-[#05070B] border border-[#1E293B] px-2.5 py-1.5 text-xs text-[#F8FAFC] outline-none focus:border-[#3B82F6]"
-                    >
-                      {filteredSpots.map((s) => (
-                        <option key={s.spotId} value={s.spotId}>
-                          {s.name}
-                        </option>
-                      ))}
-                    </select>
-
+                  <div className="spot-tools">
                     <button
                       type="button"
+                      aria-label="Sortear nova mão"
                       onClick={() => dealNextHand()}
                       className="flex items-center gap-1 rounded-lg bg-[#090D16] hover:bg-[#131B2C] border border-[#26334A] px-2.5 py-1.5 text-xs font-semibold text-[#F8FAFC] transition"
                       title="Sortear nova mão"
                     >
                       <RefreshCw className="w-3.5 h-3.5 text-[#60A5FA]" />
-                      Sortear
+                      <span>Sortear</span>
                     </button>
 
                     <button
                       type="button"
+                      aria-pressed={showRangePanel}
+                      aria-label={showRangePanel ? "Ocultar matriz 13×13" : "Mostrar matriz 13×13"}
                       onClick={() => setShowRangePanel((v) => !v)}
                       className="flex items-center gap-1 rounded-lg bg-[#05070B] hover:bg-[#131B2C] border border-[#1E293B] px-2.5 py-1.5 text-xs font-semibold text-[#94A3B8] hover:text-white transition"
                     >
                       <Eye className="w-3.5 h-3.5 text-[#EF4444]" />
-                      {showRangePanel ? "Ocultar 13×13" : "Mostrar 13×13"}
+                      <span>Matriz</span>
                     </button>
                   </div>
                 </div>
@@ -2557,6 +2562,7 @@ export function TrainerView({
                 {/* BOTÕES DE AÇÃO ESTILO GTO WIZARD (Fold Azul, Check/Call Verde, Bet/Raise Vermelho, All-in Vinho) */}
                 <div
                   className="trainer-actions grid grid-cols-2 sm:grid-cols-3 gap-2.5"
+                  data-count={currentSpot.legalActions.length}
                   aria-label="Escolha sua ação"
                 >
                   {currentSpot.legalActions.map((act, idx) => {
@@ -3138,12 +3144,13 @@ export function TrainerView({
                       <p className="text-[0.6875rem] text-[#94A3B8]">
                         {evaluation || peekMatrix
                           ? `Mão ativa: ${handClass}`
-                          : "Protegida contra spoiler antes da decisão"}
+                          : "Aguardando decisão"}
                       </p>
                     </div>
                     {!evaluation && !isUnsolved && (
                       <button
                         type="button"
+                        aria-pressed={peekMatrix}
                         onClick={() => setPeekMatrix((v) => !v)}
                         className="flex items-center gap-1 rounded-lg bg-[#05070B] border border-[#1E293B] px-2.5 py-1 text-[0.6875rem] text-[#94A3B8] hover:text-[#60A5FA] transition"
                       >
@@ -3157,7 +3164,7 @@ export function TrainerView({
                     <details className="mb-2.5 rounded-lg bg-amber-950/35 border border-amber-600/40 px-2.5 py-1.5 text-[0.6875rem] text-amber-200">
                       <summary className="cursor-pointer flex items-center gap-1.5 font-semibold select-none">
                         <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                        <span>Aviso de validação (clique p/ detalhes)</span>
+                        <span>Aviso de validação</span>
                       </summary>
                       <p className="mt-1.5 opacity-90">
                         Aviso de validação:{" "}
@@ -3195,20 +3202,20 @@ export function TrainerView({
                       }
                     />
                   ) : (
-                    <div className="aspect-square rounded-xl bg-[#05070B] border border-dashed border-[#26334A] flex flex-col items-center justify-center text-center p-6 gap-3">
+                    <div className="trainer-range-locked">
                       <div className="w-11 h-11 rounded-full bg-[#2563EB]/15 border border-[#3B82F6]/45 flex items-center justify-center text-[#60A5FA]">
-                        <Brain className="w-5 h-5" />
+                        <Lock className="w-5 h-5" aria-hidden="true" />
                       </div>
                       <div className="space-y-1">
                         <p className="text-xs font-bold text-[#F8FAFC]">
-                          Estratégia oculta antes da decisão
+                          Estratégia oculta
                         </p>
                         <p className="text-[0.6875rem] text-[#94A3B8] max-w-xs leading-relaxed">
-                          Tome sua decisão nos botões abaixo da mesa (ou teclas{" "}
+                          Escolha uma ação ou use as teclas{" "}
                           <kbd className="px-1 py-0.5 rounded bg-[#090D16] border border-[#1E293B] font-mono text-white">
                             1–{currentSpot.legalActions.length}
                           </kbd>
-                          ) para revelar a matriz 13&times;13 e as frequências exatas.
+                          {" "}para ver as frequências disponíveis.
                         </p>
                       </div>
                     </div>
