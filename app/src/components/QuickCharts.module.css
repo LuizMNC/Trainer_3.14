@@ -60,12 +60,12 @@
   font-size: .75rem;
 }
 .group select {
-  background: #111;
+  background: var(--desk-panel);
   padding-inline: 12px;
   width: 100%;
   min-width: 0;
 }
-.group button[aria-pressed="true"] { color: #000; background: white; }
+.group button[aria-pressed="true"] { color: #000; background: var(--desk-accent); }
 .group button:disabled { opacity: .4; cursor: default; }
 
 .gridArea { grid-area: 1 / 2 / 3 / 3; width: 100%; align-self: center; }
@@ -148,7 +148,12 @@
   .positions button { padding: 0; font-size: clamp(.5625rem, 2.35vw, .75rem); }
   .charts .note { margin-top: 6px; }
   .details { padding-top: 10px; }
-  .details dl { display: flex; gap: 6px 16px; flex-wrap: wrap; }
+  .details dl { display: flex; gap: 4px 12px; flex-wrap: wrap; }
+  .details > [role=group] { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; }
+  .hand { margin: 0; }
+  .hand span { display: none; }
+  .hand strong { font-size: 1.125rem; }
+  .charts .practice { margin-top: 12px; }
   .action, .action dt { gap: 6px; font-size: .6875rem; }
 }
 

@@ -111,7 +111,7 @@ export function QuickCharts({ spots, onTrain }: QuickChartsProps) {
     <section className={styles.charts} aria-label="Tabelas de pré-flop">
       <div className={styles.tools}>
         <header>
-          <h1>Tabelas</h1>
+          <h1 className="sr-only">Tabelas</h1>
           <p>Pré-flop · MTT 8-max · Ante 0,125 BB</p>
         </header>
         <div role="group" aria-label="Stack em big blinds" className={styles.group}>
@@ -164,7 +164,7 @@ export function QuickCharts({ spots, onTrain }: QuickChartsProps) {
       </div>
 
       <div className={styles.details}>
-        <div aria-live="polite" aria-atomic="true">
+        <div role="group" aria-label="Frequências da mão" aria-live="polite" aria-atomic="true">
           <div className={styles.hand}>
             <strong>{active.hand}</strong>
             <span>{spot.heroPosition} · {spot.stackBb} BB</span>
@@ -175,7 +175,7 @@ export function QuickCharts({ spots, onTrain }: QuickChartsProps) {
                 <div className={styles.action} key={name}>
                   <dt><i aria-hidden="true" style={{ background: getActionVisualStyle(name).bg }} />
                     {formatActionLabelPtBr(name)}</dt>
-                  <dd>{formatActionFrequencyPtBr(active.dist[name] ?? 0)}</dd>
+                    <dd>{active.incomplete && active.dist[name] == null ? "—" : formatActionFrequencyPtBr(active.dist[name] ?? 0)}</dd>
                 </div>
               ))}
             </dl>
@@ -189,7 +189,7 @@ export function QuickCharts({ spots, onTrain }: QuickChartsProps) {
         <button className={styles.practice} type="button" onClick={() => onTrain(spot.id)}>
           Treinar cenário <ArrowUpRight size={16} aria-hidden="true" />
         </button>
-        <p className={styles.note}>Frequências da tabela original, sem EV. Consulte durante o jogo apenas em partidas particulares que permitam tabelas.</p>
+        <p className={styles.note}>Frequências da tabela original · sem EV</p>
       </div>
     </section>
   );

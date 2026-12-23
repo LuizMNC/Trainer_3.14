@@ -47,6 +47,7 @@ const { FatalErrorQuiz } = await import("../../components/FatalErrorQuiz.tsx");
 const { FatalErrorCalculator } = await import("../../components/FatalErrorCalculator.tsx");
 const { StatsView } = await import("../../components/StatsView.tsx");
 const { StudyDesk } = await import("../../components/StudyDesk.tsx");
+const { TrainerView } = await import("../../components/TrainerView.tsx");
 const { QuickCharts } = await import("../../components/QuickCharts.tsx");
 
 describe("Interface simplificada de estudo MTT", () => {
@@ -58,6 +59,31 @@ describe("Interface simplificada de estudo MTT", () => {
     assert.equal(nav.match(/<button/g)?.length, 2);
     assert.match(nav, /aria-current="page">Treinar/);
     assert.match(nav, />Tabelas</);
+    assert.match(markup, /aria-label="Paleta"/);
+    for (const name of ["Grafite", "Oceano", "Âmbar"]) assert.ok(markup.includes(name));
+  });
+
+  it("oculta o placar e a personalização até abrir os ajustes de treino", async () => {
+    const { adaptLegacyRangeSpotToCanonical } = await import("../poker.ts");
+    const { spots } = JSON.parse(readFileSync("src/data/ranges_gto.json", "utf8"));
+    const markup = renderToStaticMarkup(createElement(TrainerView, {
+      minimal: true, canonicalSpots: [adaptLegacyRangeSpotToCanonical(spots[0])], apiKey: "", model: "",
+      onRecordHistory() {}, onImportVerifiedSpot() {}, onOpenSettings() {},
+    }));
+    assert.equal(markup.includes("Progresso da sessão"), false);
+    assert.equal(markup.includes("Personalizar mesa"), false);
+    assert.ok(markup.includes("Filtros"));
+  });
+
+  it("separa o replay da WSOP do placar e mantém as cartas ocultas no início", async () => {
+    const { StudyReplay } = await import("../../components/StudyReplay.tsx");
+    const markup = renderToStaticMarkup(createElement(StudyReplay, { onClose() {} }));
+    assert.ok(markup.includes("WSOP 2023"));
+    assert.ok(markup.includes("Próxima ação"));
+    assert.equal(markup.match(/data-hidden-cards="true"/g)?.length, 5);
+    assert.ok(!markup.includes(">OTHER<"));
+    assert.ok(markup.includes("UTG") && markup.includes("CO"));
+    assert.doesNotMatch(markup, /acertos|Melhor jogada/i);
   });
 
   it("mostra as 169 mãos da abertura do BTN em 30 BB com uma única parada de Tab", () => {
@@ -69,6 +95,8 @@ describe("Interface simplificada de estudo MTT", () => {
     assert.match(matrix, /aria-label="AJs, [^"]+" aria-pressed="true"/);
     assert.match(markup, /BTN · 30 BB/);
     assert.match(markup, /Treinar cenário/);
+    assert.ok(markup.includes("Frequências da mão"));
+    assert.ok(!markup.includes("durante o jogo"));
   });
 
   it("informa quando não há tabelas para consultar", () => {

@@ -106,6 +106,8 @@ export type SelfReviewTag = "revisar_agora" | "preciso_praticar" | "ja_compreend
 
 export interface TrainerViewProps {
   minimal?: boolean;
+  palette?: "Grafite" | "Oceano" | "Âmbar";
+  suspendShortcuts?: boolean;
   canonicalSpots: CanonicalSpot[];
   apiKey: string;
   model: string;
@@ -232,8 +234,15 @@ function getFriendlyVerdictPtBr(res: DrillEvaluationResult): {
 
 const SELF_REVIEW_STORAGE_KEY = "poker_trainer_self_review_tags_v1";
 
+function FeedbackDetails({ compact, children }: { compact: boolean; children: React.ReactNode }) {
+  if (!compact) return <>{children}</>;
+  return <details className="desk-feedback-details"><summary>Ver análise</summary>{children}</details>;
+}
+
 export function TrainerView({
   minimal = false,
+  palette = "Grafite",
+  suspendShortcuts = false,
   canonicalSpots,
   apiKey,
   model,
@@ -284,7 +293,7 @@ export function TrainerView({
   const [showLeftMeta, setShowLeftMeta] = useState(false);
   const [showLeftFilters, setShowLeftFilters] = useState(true);
   const [showLeftConfidence, setShowLeftConfidence] = useState(false);
-  const [showLeftStats, setShowLeftStats] = useState(true);
+  const [showLeftStats, setShowLeftStats] = useState(!minimal);
   const [showRecentList, setShowRecentList] = useState(false);
   const [showAppearancePanel, setShowAppearancePanel] = useState(false);
   const [tableAppearance, setTableAppearance] = useState<TableAppearanceConfig>(
@@ -556,6 +565,10 @@ export function TrainerView({
   ]);
   const [rngValue, setRngValue] = useState<number>(42);
   const [evaluation, setEvaluation] = useState<DrillEvaluationResult | null>(null);
+  const feedbackRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (minimal && evaluation) feedbackRef.current?.scrollIntoView({ block: "nearest" });
+  }, [minimal, evaluation]);
   const [chosenAction, setChosenAction] = useState<string | null>(null);
 
   const [streak, setStreak] = useState(0);
@@ -1105,7 +1118,7 @@ export function TrainerView({
 
   // Atalhos de teclado na Mesa de Decisão
   useEffect(() => {
-    if (subView !== "table") return;
+    if (subView !== "table" || suspendShortcuts) return;
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -1132,7 +1145,7 @@ export function TrainerView({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [subView, currentSpot, evaluation, dealNextHand, handleAction]);
+  }, [subView, currentSpot, evaluation, dealNextHand, handleAction, suspendShortcuts]);
 
   const currentHandEvidence = useMemo(
     () =>
@@ -1483,7 +1496,7 @@ export function TrainerView({
         data-motion={motion}
       >
         {/* Barra Superior Compacta: Alternador Mesa de Decisão vs Treinos Interativos & Sessão */}
-        <div className="trainer-session-bar">
+        {(!minimal || isTraining || showTrainingSettings) && <div className="trainer-session-bar">
           <div className="flex flex-wrap items-center gap-3">
             <div className={isTraining ? "" : "sr-only"}>
               <h2 data-trainer-focus tabIndex={-1} className="trainer-session-title">
@@ -1537,8 +1550,11 @@ export function TrainerView({
 
           <div className="trainer-session-tools">
             {minimal && !isTraining && (
-              <button type="button" aria-expanded={showTrainingSettings} onClick={() => setShowTrainingSettings(!showTrainingSettings)}>
-                <SlidersHorizontal size={16} aria-hidden /> Filtros
+              <button type="button" aria-expanded="true" onClick={() => {
+                setShowAppearancePanel(false);
+                setShowTrainingSettings(false);
+              }}>
+                Concluir
               </button>
             )}
             <button
@@ -1610,7 +1626,7 @@ export function TrainerView({
               )
             )}
           </div>
-        </div>
+        </div>}
 
         {/* SUB-VIEW 2: TREINOS INTERATIVOS & DAILY DOSE */}
         {subView === "interactive" && !isTraining ? (
@@ -2501,7 +2517,8 @@ export function TrainerView({
                       </span>
                     </div>
                     <div className="spot-picker">
-                      <h3>{currentSpot.name}</h3>
+                      <h3>{minimal && currentSpot.spotId === "verified_texassolver_mtt_8max_30bb_btn_vs_bb_srp_ahkd7c_cbet"
+                        ? "BTN vs BB · C-bet no flop" : currentSpot.name}</h3>
                       <ChevronDown size={17} aria-hidden="true" />
                       <select
                         aria-label="Selecionar spot"
@@ -2526,6 +2543,13 @@ export function TrainerView({
                     </div>
                   </div>
                   <div className="spot-tools">
+                    {minimal && !isTraining && !showTrainingSettings && (
+                      <button type="button" aria-expanded="false" aria-label="Filtros"
+                        className="inline-flex items-center gap-1.5 px-3"
+                        onClick={() => setShowTrainingSettings(true)}>
+                        <SlidersHorizontal size={16} aria-hidden /><span>Filtros</span>
+                      </button>
+                    )}
                     <button
                       type="button"
                       aria-label="Sortear nova mão"
@@ -2537,7 +2561,7 @@ export function TrainerView({
                       <span>Sortear</span>
                     </button>
 
-                    <button
+                    {(!minimal || showTrainingSettings || isTraining || showRangePanel) && <button
                       type="button"
                       aria-pressed={showRangePanel}
                       aria-label={showRangePanel ? "Ocultar matriz 13×13" : "Mostrar matriz 13×13"}
@@ -2546,7 +2570,7 @@ export function TrainerView({
                     >
                       <Eye className="w-3.5 h-3.5 text-[#EF4444]" />
                       <span>Matriz</span>
-                    </button>
+                    </button>}
                   </div>
                 </div>
 
@@ -2562,7 +2586,11 @@ export function TrainerView({
                   formatLabel={`${currentSpot.format} ${currentSpot.playersInitial}-Max`}
                   animationKey={dealId}
                   heroAction={chosenAction}
-                  appearance={tableAppearance}
+                  appearance={tableAppearance.presetId !== "studio-green" || palette === "Grafite"
+                    ? tableAppearance
+                    : { ...tableAppearance, ...(palette === "Oceano"
+                      ? { feltColor: "#114560", railColor: "#345D71" }
+                      : { feltColor: "#443327", railColor: "#917044" }) }}
                 />
 
                 {handIntegrityIssue && (
@@ -2648,6 +2676,7 @@ export function TrainerView({
                 {/* FEEDBACK IMEDIATO PÓS-DECISÃO + FLUXO "REPETIR MÃO" / "PRÓXIMA MÃO" + REVELAÇÃO PROGRESSIVA */}
                 {evaluation && friendlyVerdict && (
                   <div
+                    ref={feedbackRef}
                     role="status"
                     className={`trainer-feedback rounded-2xl border p-4 flex flex-col gap-3.5 shadow-xl ${
                       evaluation.classification === "exact_primary"
@@ -2678,7 +2707,7 @@ export function TrainerView({
                           />
                         )}
                         <div>
-                          <div className="flex flex-wrap items-center gap-2">
+                          {!minimal && <div className="flex flex-wrap items-center gap-2">
                             <span
                               className={`text-[0.6875rem] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded ${
                                 evaluation.integrityBlocked
@@ -2697,7 +2726,7 @@ export function TrainerView({
                               ação:{" "}
                               <strong className="text-white">{chosenAction}</strong>
                             </span>
-                          </div>
+                          </div>}
                           <h4 className="font-extrabold text-[#F8FAFC] text-base mt-1">
                             {friendlyVerdict.shortTitle}
                           </h4>
@@ -2727,11 +2756,12 @@ export function TrainerView({
                           onClick={() => dealNextHand()}
                           className="flex-1 sm:flex-initial min-h-[40px] flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#DC2626] to-[#2563EB] hover:brightness-110 px-4 py-2 text-xs font-extrabold text-white transition shadow-lg"
                         >
-                          Próxima mão (Espaço)
+                          {minimal ? "Próxima mão" : "Próxima mão (Espaço)"}
                         </button>
                       </div>
                     </div>
 
+                    <FeedbackDetails compact={minimal}>
                     {/* Barra Visual de Partição das Frequências (se houver distribuição conhecida) */}
                     {!isUnsolved && currentHandDist && (
                       <div className="rounded-xl bg-[#05070B] border border-[#1E293B] p-2.5 space-y-1.5">
@@ -3147,6 +3177,7 @@ export function TrainerView({
                         />
                       </div>
                     )}
+                    </FeedbackDetails>
                   </div>
                 )}
               </div>

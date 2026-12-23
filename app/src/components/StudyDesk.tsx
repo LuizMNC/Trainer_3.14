@@ -19,6 +19,9 @@ import { TrainerView } from "./TrainerView";
 
 const IMPORTS = "projeto_poker_verified_spots_v1";
 const HISTORY = "projeto_poker_history_v1";
+const PALETTE_KEY = "treinerlm_palette_v1";
+const palettes = ["Grafite", "Oceano", "Âmbar"] as const;
+const StudyReplay = React.lazy(() => import("./StudyReplay").then(m => ({ default: m.StudyReplay })));
 type View = "treinar" | "tabelas";
 
 function LogoutButton() {
@@ -66,6 +69,8 @@ export function StudyDesk({ spots, realSolvedSpots, authEnabled }: DeskProps) {
   const [imports, setImports] = useState<CanonicalSpot[]>([]);
   const [request, setRequest] = useState<string | null>(null);
   const [menu, setMenu] = useState(false);
+  const [replay, setReplay] = useState(false);
+  const [palette, setPalette] = useState<typeof palettes[number]>("Grafite");
   const [warning, setWarning] = useState("");
   const menuRef = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -74,10 +79,15 @@ export function StudyDesk({ spots, realSolvedSpots, authEnabled }: DeskProps) {
   useEffect(() => {
     function sync() {
       setView(location.hash === "#tabelas" ? "tabelas" : "treinar");
+      setReplay(false);
       setMenu(false);
     }
     queueMicrotask(() => {
       sync();
+      try {
+        const saved = localStorage.getItem(PALETTE_KEY);
+        setPalette(palettes.find(value => value === saved) ?? "Grafite");
+      } catch { /* A preferência fica em memória. */ }
       try {
         setImports(loadList<CanonicalSpot>(IMPORTS).filter((spot) =>
           spot?.spotId && spot.referenceStrategy &&
@@ -146,7 +156,7 @@ export function StudyDesk({ spots, realSolvedSpots, authEnabled }: DeskProps) {
 
   return (
     <StudioMotionProvider>
-      <div className="desk">
+      <div className="desk" data-palette={palette}>
         <header className="desk-header">
           <div className="desk-logo">
             <svg viewBox="0 0 256 256" width="32" height="32" aria-hidden="true">
@@ -168,6 +178,18 @@ export function StudyDesk({ spots, realSolvedSpots, authEnabled }: DeskProps) {
               {menu ? <X aria-hidden /> : <Menu aria-hidden />}
             </button>
             <div hidden={!menu} id="desk-preferences">
+              <button type="button" aria-haspopup="dialog" className="desk-replay-link"
+                onClick={() => { setMenu(false); setReplay(true); }}>Mãos reais · WSOP</button>
+              <p>Paleta</p>
+              <div className="desk-palettes" role="group" aria-label="Paleta">
+                {palettes.map(value => (
+                  <button key={value} type="button" aria-pressed={palette === value}
+                    data-palette={value} onClick={() => {
+                      setPalette(value);
+                      try { localStorage.setItem(PALETTE_KEY, value); } catch { /* Apenas nesta sessão. */ }
+                    }}>{value}</button>
+                ))}
+              </div>
               <p>Tamanho da fonte</p>
               <AccessibilityControls />
               <p>Consulte as tabelas durante partidas somente quando o grupo permitir.</p>
@@ -175,6 +197,11 @@ export function StudyDesk({ spots, realSolvedSpots, authEnabled }: DeskProps) {
             </div>
           </div>
         </header>
+        {replay && (
+          <React.Suspense fallback={<p role="status">Abrindo mãos…</p>}>
+            <StudyReplay onClose={() => { setReplay(false); trigger.current?.focus(); }} />
+          </React.Suspense>
+        )}
         <main>
           {warning && <p role="status">{warning}</p>}
           <ComponentErrorBoundary title="Não foi possível abrir esta área." resetKey={view}>
@@ -185,6 +212,8 @@ export function StudyDesk({ spots, realSolvedSpots, authEnabled }: DeskProps) {
                 <h1 className="sr-only">Treinar</h1>
                 <TrainerView
                   minimal
+                  palette={palette}
+                  suspendShortcuts={menu || replay}
                   canonicalSpots={catalog}
                   apiKey=""
                   model=""

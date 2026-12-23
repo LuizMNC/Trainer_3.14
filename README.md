@@ -6,12 +6,20 @@ Aplicação web e desktop local para estudo **offline** e exclusivo de torneios 
 
 A página inicial tem duas abas. É possível salvar um favorito do navegador para cada uma.
 
-- **Treinar** (`/#treinar`) abre a mesa. Clique no nome do cenário para trocar de exercício. Use **Filtros** para configurar a sessão.
+- **Treinar** (`/#treinar`) abre a mesa. Clique no nome do cenário para trocar de exercício. Abra **Filtros** para ver o placar, a matriz, a aparência da mesa ou a tela cheia. Depois de responder, use **Ver análise** para consultar os detalhes.
 - **Tabelas** (`/#tabelas`) reúne 216 cenários de pré-flop. Escolha stack, posição e cenário. Clique em uma das 169 mãos ou use as setas para consultar as frequências. O navegador lembra a última seleção quando o armazenamento local está disponível.
 
 **Treinar cenário** abre um exercício da tabela escolhida. A mão do exercício é sorteada. As frequências de pré-flop não representam uma estimativa de lucro.
 
 Durante partidas, use as tabelas apenas em jogos particulares com permissão explícita do grupo. A consulta é manual. A aplicação não captura a tela, não lê a mesa nem executa ações no jogo.
+
+### Revisar mãos reais
+
+Abra o menu no canto superior direito e escolha **Mãos reais · WSOP**. Há cinco mãos de No-Limit Hold’em do dia 5 do evento 43 da WSOP 2023. Escolha uma mão e avance pelas ações. Em **Mesa pública**, só aparecem as cartas reveladas até aquele ponto. Selecione uma posição para ver também as cartas daquele jogador. Os valores estão em fichas. As posições foram inferidas pela ordem dos jogadores.
+
+Essas mãos com cinco jogadores não entram no placar nem alteram as matrizes de oito jogadores. A ação registrada é um exemplo histórico, sem nota GTO ou cálculo de EV. Veja as [fontes, critérios e sugestões de estudo](docs/MAOS_E_PALETAS.md).
+
+No mesmo menu, escolha **Grafite**, **Oceano** ou **Âmbar**. Se você já personalizou o feltro, sua escolha tem prioridade. Para voltar ao feltro do tema, restaure o padrão em **Filtros → Mesa**. As cores de decisão da matriz permanecem iguais nos três temas.
 
 ---
 
