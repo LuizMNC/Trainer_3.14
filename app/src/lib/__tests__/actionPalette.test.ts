@@ -12,6 +12,9 @@ import type { RangeSpot } from "../poker.ts";
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
+    if (specifier.endsWith(".css")) {
+      return { url: "data:text/javascript,export default new Proxy({},{get:(_,p)=>String(p)});", shortCircuit: true };
+    }
     let candidate: string | null = null;
     if (specifier.startsWith("@/")) candidate = path.resolve("src", specifier.slice(2));
     else if (specifier.startsWith(".") && context.parentURL?.startsWith("file:")) candidate = fileURLToPath(new URL(specifier, context.parentURL));

@@ -5,6 +5,9 @@ import {
   AlertTriangle,
   Award,
   BarChart3,
+  ChevronLeft,
+  ChevronRight,
+  Shuffle,
   BookmarkCheck,
   CheckCircle2,
   Clock,
@@ -37,6 +40,8 @@ import {
   type StrategyUnit,
   type TrainerModeId,
 } from "@/lib/poker";
+
+import styles from "./StatsView.module.css";
 
 export interface HandHistoryItem {
   id: string;
@@ -175,6 +180,125 @@ function renderDimensionTable(items: DimensionProgressItem[], emptyLabel: string
         </tbody>
       </table>
     </div>
+  );
+}
+
+const decisionLabels = {
+  correct: "Ação principal",
+  mixed: "Mix válido",
+  error: "Desvio",
+  unsolved: "Sem solução",
+};
+
+const PAGE_SIZE = 10;
+
+// O contador dos históricos antigos reiniciava ao sair da aba Treinar.
+function decisionKey(hand: HandHistoryItem) {
+  return `${hand.timestamp}:${hand.id}`;
+}
+
+function RecentTraining({
+  history,
+  onPracticeSpot,
+}: Pick<StatsViewProps, "history" | "onPracticeSpot">) {
+  const [page, setPage] = useState(0);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const scored = useMemo(
+    () => history.filter((hand) => hand.status !== "unsolved").sort((a, b) => b.timestamp - a.timestamp),
+    [history],
+  );
+
+  if (!scored.length) {
+    return (
+      <section className={styles.panel} aria-label="Evolução do treino">
+        <div className={styles.heading}>
+          <div>
+            <h3>Comece seu histórico de treino</h3>
+            <p>Jogue uma mão no Modo Trainer para acompanhar suas decisões aqui.</p>
+            {history.length > 0 && <p>Mãos sem solução ficam fora da avaliação.</p>}
+          </div>
+          {onPracticeSpot && (
+            <button
+              type="button"
+              className={styles.start}
+              onClick={() => onPracticeSpot("verified_texassolver_mtt_8max_30bb_btn_vs_bb_srp_ahkd7c_cbet")}
+            >
+              Treinar BTN vs BB · 30 BB
+            </button>
+          )}
+        </div>
+      </section>
+    );
+  }
+
+  const lastPage = Math.ceil(scored.length / PAGE_SIZE) - 1;
+  const current = Math.min(page, lastPage);
+  const start = current * PAGE_SIZE;
+  const hands = scored.slice(start, start + PAGE_SIZE).reverse();
+  const active = hands.find((hand) => decisionKey(hand) === selectedId) ?? hands[hands.length - 1];
+  const correct = hands.filter((hand) => hand.status === "correct").length;
+  const mixed = hands.filter((hand) => hand.status === "mixed").length;
+
+  function changePage(next: number) {
+    setPage(next);
+    setSelectedId(null);
+  }
+
+  return (
+    <section className={styles.panel} aria-label="Evolução do treino">
+      <div className={styles.heading}>
+        <div>
+          <h3>Evolução do treino</h3>
+          <p aria-live="polite">
+            Decisões {scored.length - start - hands.length + 1} a {scored.length - start} de {scored.length} avaliadas
+          </p>
+        </div>
+        {lastPage > 0 && (
+          <div className={styles.pager}>
+            <button type="button" disabled={current === lastPage} onClick={() => changePage(current + 1)}>
+              <ChevronLeft size={16} aria-hidden /> Anteriores
+            </button>
+            <button type="button" disabled={current === 0} onClick={() => changePage(current - 1)}>
+              Recentes <ChevronRight size={16} aria-hidden />
+            </button>
+          </div>
+        )}
+      </div>
+      <div className={styles.hands} role="group" aria-label="Selecione uma decisão, da mais antiga à mais recente">
+        {hands.map((hand, index) => {
+          const Icon = hand.status === "error" ? XCircle : hand.status === "mixed" ? Shuffle : CheckCircle2;
+          return (
+            <button
+              type="button"
+              key={decisionKey(hand)}
+              aria-pressed={hand === active}
+              aria-label={`Decisão ${scored.length - start - hands.length + index + 1}, ${hand.hand}, ${decisionLabels[hand.status]}`}
+              data-outcome={hand.status}
+              onClick={() => setSelectedId(decisionKey(hand))}
+            >
+              <Icon size={16} aria-hidden />
+              {hand.hand}
+            </button>
+          );
+        })}
+      </div>
+      <div className={styles.key}>
+        <span><CheckCircle2 size={15} aria-hidden /> Principal · {correct}</span>
+        <span><Shuffle size={15} aria-hidden /> Mix válido · {mixed}</span>
+        <span><XCircle size={15} aria-hidden /> Desvios · {hands.length - correct - mixed}</span>
+      </div>
+      <div className={styles.detail}>
+        <div aria-live="polite" aria-atomic="true">
+          <strong>{active.hand} · {active.heroPosition} · {active.stackBb} BB</strong>
+          <p>{active.spotName} · {formatActionLabelPtBr(active.chosenAction)} · {decisionLabels[active.status]}</p>
+        </div>
+        {onPracticeSpot && (
+          <button type="button" className={styles.start} onClick={() => onPracticeSpot(active.spotId)}>
+            <Repeat size={16} aria-hidden /> Treinar este spot
+          </button>
+        )}
+      </div>
+    </section>
   );
 }
 
@@ -869,6 +993,8 @@ export function StatsView({
           </div>
         </form>
       )}
+
+      <RecentTraining history={mttHistory} onPracticeSpot={onPracticeSpot} />
 
       {/* BARRA DE FILTROS DE MÃOS: TODAS | PRECISAM REVISAR | ERREI | ACERTEI | FIQUEI EM DÚVIDA */}
       <div className="rounded-2xl bg-[#090D16] border border-[#1E293B] p-4 space-y-3">

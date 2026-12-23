@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import styles from "./PokerTable.module.css";
 import {
   formatActionLabelPtBr,
   getActionVisualStyle,
@@ -115,25 +116,17 @@ function StyledCard({
   index?: number;
   cardStyle?: CardStyleId;
 }) {
-  const palette = getCardPalette(cardStyle, suit);
-  const dims =
-    size === "lg"
-      ? "w-9 h-12 sm:w-[3.25rem] sm:h-[4.35rem] text-sm sm:text-xl"
-      : size === "md"
-        ? "w-8 h-11 sm:w-12 sm:h-16 text-xs sm:text-lg"
-        : "w-7 h-9 text-xs";
-
+  // A mão usa símbolos (♥), enquanto o board usa os códigos do solver (h).
+  const code = Object.keys(SUIT_SYMBOL).find((key) => SUIT_SYMBOL[key] === suit) ?? suit;
+  const palette = getCardPalette(cardStyle, code);
   return (
     <div
       style={{ "--card-index": index } as React.CSSProperties}
-      className={`poker-dealt-card relative rounded-lg ${palette.container} ${palette.suitColor} ${palette.accentRing} border-2 flex flex-col items-center justify-center font-extrabold select-none shrink-0`}
+      data-size={size}
+      className={`poker-dealt-card ${styles.card} ${palette.container} ${palette.suitColor} ${palette.accentRing}`}
     >
-      <div className={`${dims} flex flex-col items-center justify-center leading-none`}>
-        <span className="tracking-tighter font-mono">{rank}</span>
-        <span className="text-[0.78em] mt-0.5 opacity-95">
-          {SUIT_SYMBOL[suit] ?? suit}
-        </span>
-      </div>
+      <span>{rank}</span>
+      <span>{SUIT_SYMBOL[code] ?? suit}</span>
     </div>
   );
 }
@@ -399,45 +392,41 @@ export function PokerTable({
     heroAction,
   );
 
-  const feltStyle: React.CSSProperties = {
-    background: buildFeltGradient(appearance.feltColor),
-    borderColor: appearance.railColor,
+  const feltStyle: React.CSSProperties & Record<"--felt" | "--rail", string> = {
+    "--felt": buildFeltGradient(appearance.feltColor),
+    "--rail": appearance.railColor,
   };
 
   return (
-    <div className="flex flex-col gap-2 w-full select-none">
+    <div className={styles.table}>
       {/* Faixa Superior de Sequência da Mão */}
       <div
-        className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 sm:overflow-x-auto no-scrollbar rounded-xl bg-[#090D16] border border-[#26334A] px-2.5 py-2 text-xs"
+        className={styles.sequence}
         aria-label="Sequência de ações da mão"
       >
         {breadcrumbs.map((step, i) => (
           <div
             key={`${step.pos}-${i}`}
             style={step.isStreet ? undefined : actionBadgeStyle(step.action)}
-            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-mono whitespace-nowrap border ${
-              step.active
-                ? "bg-[#2563EB]/25 border-[#3B82F6] text-[#93C5FD] font-bold shadow-[0_0_12px_rgba(37,99,235,0.28)]"
-                : step.isStreet
-                  ? "bg-[#151D2E] border-[#26334A] text-[#F8FAFC] font-semibold"
-                  : "bg-[#0F1522] border-[#1E293B] text-[#94A3B8]"
-            }`}
+            className={styles.step}
+            aria-current={step.active ? "step" : undefined}
+            data-street={step.isStreet}
           >
-            <span className="text-[0.6875rem] uppercase">{step.pos}</span>
-            <span className="text-xs font-bold">{step.action}</span>
+            <span>{step.pos}</span>
+            <strong>{step.action}</strong>
           </div>
         ))}
 
-        <div className="ml-auto flex items-center gap-1.5 shrink-0">
+        <div className={styles.context}>
           {useRng && (
             <span
               title="Randomizador de estratégias mistas [1..100]"
-              className="px-2.5 py-1 rounded-lg bg-[#151D2E] border border-[#2563EB]/50 font-mono text-xs text-[#93C5FD] font-bold"
+              className={styles.rng}
             >
               RNG: {rngValue}
             </span>
           )}
-          <span className="hidden sm:inline-block px-2 py-1 rounded-lg bg-[#0F1522] border border-[#1E293B] font-mono text-[0.6875rem] text-[#94A3B8]">
+          <span>
             {formatLabel} · {anteLabel}
           </span>
         </div>
@@ -446,45 +435,27 @@ export function PokerTable({
       {/* Palco Principal da Mesa (cor do feltro e aro customizáveis) */}
       <div
         key={animationKey}
-        className="poker-table-stage relative w-full aspect-[4/3] sm:aspect-[16/10] lg:aspect-[16/9] min-h-[295px] sm:min-h-[370px] lg:min-h-[420px] max-h-[510px] rounded-2xl bg-[#05070B] border border-[#26334A] shadow-2xl overflow-hidden flex items-center justify-center"
+        className={`${styles.stage} poker-table-stage relative w-full aspect-[4/3] sm:aspect-[16/10] lg:aspect-[16/9] min-h-[295px] sm:min-h-[370px] lg:min-h-[420px] max-h-[510px] rounded-2xl bg-[#05070B] border border-[#26334A] shadow-2xl overflow-hidden flex items-center justify-center`}
       >
         {/* Oval do Feltro com Cor Personalizável */}
         <div
           style={feltStyle}
           data-felt-color={appearance.feltColor}
-          className="poker-table-felt absolute inset-3 sm:inset-6 lg:inset-7 rounded-[999px] border-[3px] sm:border-[4px] shadow-[inset_0_0_60px_rgba(0,0,0,0.85),0_0_26px_rgba(37,99,235,0.18)] transition-colors duration-200"
-        >
-          {/* Marca d'água central da mesa */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 flex items-center justify-center"
-          >
-            <span className="text-base sm:text-3xl font-black tracking-[0.26em] uppercase text-white/[0.07] select-none">
-              π TREINERLM
-            </span>
+          data-preset={appearance.presetId}
+          className={`poker-table-felt ${styles.felt}`}
+        />
+        <div className={styles.center}>
+          <div className={styles.matchup}>
+            <span aria-hidden="true">TreinerLM</span>
+            {villainPos ? `${spot.heroPosition} vs ${villainPos}` : spot.heroPosition} · {spot.stackBb} BB
           </div>
-        </div>
-
-        {/* Centro da Mesa: Marca TreinerLM + Spot + Fichas & Pote + Board */}
-        <div className="relative z-10 flex flex-col items-center gap-1 sm:gap-1.5 text-center px-2 sm:px-3 -mt-3 sm:-mt-6">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#05070B]/85 border border-[#2563EB]/45 px-2.5 py-0.5 text-[0.6875rem] font-extrabold tracking-wide text-[#93C5FD]">
-            <span className="font-serif text-xs leading-none text-[#F87171]">π</span>
-            <span>TreinerLM</span>
-            <span className="text-white/40">·</span>
-            <span className="text-[#F8FAFC]/95 font-semibold font-mono tabular-nums">
-              {villainPos ? `${spot.heroPosition} vs ${villainPos}` : spot.heroPosition} · {spot.stackBb} BB
-            </span>
-          </div>
-
-          <div className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full bg-[#090D16]/90 border border-[#DC2626]/50 px-2.5 sm:px-3 py-0.5 sm:py-1 shadow-md">
+          <div className={styles.pot}>
             <PokerChipStack chipStyle={appearance.chipStyle} count={3} />
-            <span className="text-xs sm:text-base font-extrabold font-mono tabular-nums text-[#F8FAFC] tracking-tight">
-              Pote: {potBb.toFixed(1)} BB
-            </span>
+            <span>Pote</span>
+            <strong>{potBb.toFixed(1)} BB</strong>
           </div>
-
           {parsedBoard.length > 0 && (
-            <div className="flex items-center gap-1 sm:gap-1.5 mt-0.5">
+            <div className={styles.board}>
               {parsedBoard.map((c, idx) => (
                 <StyledCard
                   key={`${c.rank}${c.suit}-${idx}`}
@@ -504,7 +475,6 @@ export function PokerTable({
           const offset = (idx - safeHeroIdx + 8) % 8;
           const coord = SEAT_COORDS[offset];
           const isHero = idx === safeHeroIdx;
-          const isVillain = idx === villainIdx;
           const seatState = resolveSeatVisualState(
             idx,
             safeHeroIdx,
@@ -519,73 +489,33 @@ export function PokerTable({
             <div
               key={pos}
               style={{ top: coord.top, left: coord.left }}
-              className={`poker-seat ${
-                isHero ? "poker-seat-hero z-20" : "z-10"
-              } absolute -translate-x-1/2 -translate-y-1/2 flex items-center gap-1 sm:gap-2`}
+              data-offset={offset}
+              className={`poker-seat ${styles.seat} ${isHero ? `poker-seat-hero ${styles.hero}` : ""}`}
             >
-              {/* Botão de Dealer (D) */}
-              {isBtn && (
-                <span
-                  title="Botão (Dealer)"
-                  className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-gradient-to-br from-[#DC2626] to-[#2563EB] border border-white/80 text-white font-extrabold text-[0.6875rem] flex items-center justify-center shadow shrink-0"
-                >
-                  D
-                </span>
-              )}
-
-              {/* Pílula do Jogador: Nome + Posição + Stack/Status */}
               <div
                 data-awaiting={isHero && !heroAction}
                 data-seat-state={seatState.kind}
-                className={`poker-seat-label rounded-xl sm:rounded-2xl px-2 sm:px-2.5 py-0.5 sm:py-1 border text-center transition-all ${
-                  isHero
-                    ? "bg-[#090D16] border-2 border-[#3B82F6] text-[#F8FAFC] shadow-[0_0_18px_rgba(37,99,235,0.45)] sm:min-w-[5.4rem]"
-                    : isVillain
-                      ? "bg-[#090D16] border-2 border-[#DC2626] text-[#F8FAFC] shadow-[0_0_16px_rgba(220,38,38,0.4)] sm:min-w-[5.6rem]"
-                      : seatState.kind === "awaiting"
-                        ? "bg-[#0B111E]/95 border border-[#26334A] text-[#CBD5E1] opacity-90 sm:min-w-[5rem]"
-                        : "bg-[#080B12]/90 border border-[#1E293B] border-dashed text-[#94A3B8] opacity-75 sm:min-w-[4.7rem]"
-                }`}
+                className={`poker-seat-label ${styles.label}`}
               >
-                <div className="flex items-center justify-center gap-1 text-[0.6875rem] font-extrabold tracking-tight leading-tight">
-                  <span className="truncate max-w-[3.4rem] sm:max-w-none">{isHero ? "Você" : scientistName}</span>
-                  <span
-                    className={`text-[0.6875rem] px-1 py-0.2 rounded font-mono ${
-                      isHero
-                        ? "bg-[#2563EB]/25 text-[#93C5FD]"
-                        : isVillain
-                          ? "bg-[#DC2626]/25 text-[#FCA5A5]"
-                          : "bg-white/5 text-[#CBD5E1]"
-                    }`}
-                  >
-                    {pos}
-                  </span>
+                {isBtn && <span className={styles.dealer} title="Botão (Dealer)">D</span>}
+                <div className={styles.identity}>
+                  <span>{isHero ? "Você" : scientistName}</span>
+                  <strong>{pos}</strong>
                 </div>
-                <div
-                  className={`flex items-center justify-center gap-1 text-[0.6875rem] font-mono tabular-nums leading-tight mt-0.5 ${
-                    isHero
-                      ? "text-[#93C5FD] font-bold"
-                      : isVillain
-                        ? "text-[#FCA5A5] font-bold"
-                        : seatState.kind === "awaiting"
-                          ? "text-[#CBD5E1]"
-                          : "text-[#94A3B8]"
-                  }`}
-                >
+                <div className={styles.status}>
                   {seatState.showChips && (
                     <PokerChipStack chipStyle={appearance.chipStyle} count={2} compact />
                   )}
-                  <span
-                    className={seatState.action ? "rounded px-1 py-0.5 border font-bold" : undefined}
-                    style={seatState.action ? actionBadgeStyle(seatState.action) : undefined}
-                  >{seatState.statusText}</span>
+                  <span style={seatState.action ? actionBadgeStyle(seatState.action) : undefined}>
+                    {seatState.statusText}
+                  </span>
                 </div>
               </div>
 
-              {/* Cartas do Herói posicionadas ao lado do assento */}
+              {/* Cartas do Herói */}
               {isHero && (
                 <div
-                  className="poker-hero-cards flex items-center gap-1"
+                  className={`poker-hero-cards ${styles.hand}`}
                   data-folded={heroAction?.toLowerCase() === "fold"}
                 >
                   <StyledCard
@@ -609,7 +539,7 @@ export function PokerTable({
         })}
 
         {heroAction && (
-          <div className="poker-action-toast" role="status" style={actionBadgeStyle(heroAction)}>
+          <div className={`poker-action-toast ${styles.toast}`} role="status" style={actionBadgeStyle(heroAction)}>
             Sua ação: <strong>{formatActionLabelPtBr(heroAction)}</strong>
           </div>
         )}

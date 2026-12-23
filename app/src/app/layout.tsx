@@ -1,17 +1,19 @@
 import type { Metadata, Viewport } from "next";
+import "@fontsource-variable/unbounded";
 import "./globals.css";
+import "./desk.css";
 
 export const metadata: Metadata = {
   title: "TreinerLM",
   description:
-    "TreinerLM — Plataforma responsiva de estudos GTO exclusiva para torneios MTT com Treiner Limpo, Modo Trainer, Explorador de Ranges MTT, Laboratório Matemático e TheNerdEinsten. Desenvolvido por Luiz Miguel N. C.",
+    "TreinerLM — Treino de poker MTT e consulta manual de tabelas pré-flop.",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#05070B",
+  themeColor: "#000000",
 };
 
 export default function RootLayout({

@@ -6,9 +6,8 @@ import {
   type RangesDataset,
   type TexasSolverBundleV1,
 } from "@/lib/poker";
-import { getKnowledgeSummary } from "@/lib/rag";
 import { getServerSessionStatus } from "@/lib/server/serverSession";
-import { PokerStudioApp } from "@/components/PokerStudioApp";
+import { StudyDesk } from "@/components/StudyDesk";
 
 export const dynamic = "force-dynamic";
 
@@ -19,18 +18,15 @@ export default async function HomePage() {
   }
 
   const dataset = rangesData as unknown as RangesDataset;
-  const kbSummary = getKnowledgeSummary();
   const texasRes = importTexasSolverBundle(
     verifiedAhKd7cBundle as unknown as TexasSolverBundleV1,
   );
   const realSolvedSpots = texasRes.ok ? [texasRes.spot] : [];
 
   return (
-    <PokerStudioApp
+    <StudyDesk
       spots={dataset.spots}
       realSolvedSpots={realSolvedSpots}
-      totalChunks={kbSummary.totalChunks}
-      videos={kbSummary.videos}
       authEnabled={state === "enforced"}
     />
   );

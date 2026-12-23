@@ -460,12 +460,12 @@ export function evaluateDrillDecision(params: {
   };
 }
 
-function canonicalTargetSignature(dist: Record<string, number>): string {
-  return Object.entries(dist)
-    .filter(([, v]) => Number.isFinite(v) && v > 0)
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([a, v]) => `${a}:${v.toFixed(4)}`)
-    .join("|");
+function mixedGroupKey(spotId: string, hand: string, dist: Record<string, number>): string {
+  // A precisão de exibição não deve juntar estratégias distintas na mesma amostra.
+  const target = Object.entries(dist)
+    .filter(([, v]) => v > 0)
+    .sort(([a], [b]) => a.localeCompare(b));
+  return JSON.stringify([spotId, hand, target]);
 }
 
 /**
@@ -534,7 +534,8 @@ export function computeMixedAdherenceStats(
       targetSum += clamped;
     }
 
-    if (!validDist || Math.abs(targetSum - 1) > 0.002) {
+    // Inclui 0,998 e 1,002 mesmo com erro de ponto flutuante na soma.
+    if (!validDist || Math.abs(targetSum - 1) > 0.002 + entries.length * Number.EPSILON) {
       incompleteExcludedAttempts += 1;
       continue;
     }
@@ -545,7 +546,7 @@ export function computeMixedAdherenceStats(
       globalWeightedTarget[act] = (globalWeightedTarget[act] ?? 0) + tgt;
     }
 
-    const groupKey = `${a.spotId}::${a.hand}::${canonicalTargetSignature(cleanTarget)}`;
+    const groupKey = mixedGroupKey(a.spotId, a.hand, cleanTarget);
     const group = grouped.get(groupKey) ?? {
       count: 0,
       countsByAction: {},

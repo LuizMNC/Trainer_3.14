@@ -1,3 +1,7 @@
 # Preserva integridade byte-a-byte (SHA-256) de artefatos de solver e bases JSON auditadas
 pipeline/solver_runs/** -text
 app/src/data/*.json -text
+Dossie/CATALOGO_ERROS_FATAIS_GTO.json text eol=lf
+app/public/replays/*.json text eol=lf
+pipeline/hand_history/fixtures/*.phh text eol=lf
+docs/homologacao-fase2a/externos/* text eol=lf
