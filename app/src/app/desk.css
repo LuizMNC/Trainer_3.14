@@ -1,0 +1,211 @@
+/* Treino e consulta compartilham a mesma escala e a mesma barra de navegação. */
+.desk {
+  --font-unbounded: "Unbounded Variable", sans-serif;
+  --font-sans: var(--font-unbounded);
+  --gto-bg-main: #000;
+  --gto-bg-panel: #111;
+  --gto-bg-sidebar: #111;
+  --gto-border: #333;
+  --gto-text-primary: #fff;
+  --gto-text-secondary: #cfcfcf;
+  min-height: 100dvh;
+  color-scheme: dark;
+  background: #000;
+  color: white;
+  font-family: var(--font-unbounded);
+  font-weight: 400;
+}
+.desk :is(button, select, input) { font-family: inherit; border-radius: 0; }
+.desk :is(button, select):enabled { cursor: pointer; }
+.desk :focus-visible { outline: 2px solid white; outline-offset: 3px; }
+.desk-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding-inline: clamp(16px, 4vw, 84px);
+  border-bottom: 1px solid #292929;
+}
+.desk-logo, .desk-header nav, .desk-menu button, .desk-score {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.desk-logo { font-size: 1rem; font-weight: 600; }
+.desk-header nav { gap: clamp(20px, 3.5vw, 60px); }
+.desk-header nav button {
+  min-height: clamp(58px, 8vh, 86px);
+  color: #aaa;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  font-size: .75rem;
+  font-weight: 500;
+  padding: 0 4px;
+}
+.desk-header nav button:hover { color: white; }
+.desk-header nav button[aria-current] { box-shadow: 0 1px white; color: white; }
+.desk-menu { justify-self: end; position: relative; }
+.desk-menu > button { justify-content: center; width: 44px; height: 44px; }
+.desk-menu > button:hover { background: #191919; }
+#desk-preferences {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(320px, 90vw);
+  background: #111;
+  padding: 20px;
+  border: 1px solid #444;
+  z-index: 80;
+  font-size: .75rem;
+  line-height: 1.65;
+}
+#desk-preferences p + div, #desk-preferences p + button { margin-top: 12px; }
+#desk-preferences p + div { width: fit-content; }
+#desk-preferences p:last-of-type { margin-top: 18px; color: #ccc; }
+.desk main > [role=status] { padding: 32px; text-align: center; }
+.desk-training {
+  width: min(100% - 48px, 1050px);
+  margin-inline: auto;
+  padding-block: clamp(12px, 2.5vh, 42px) 20px;
+}
+.desk .trainer-experience .trainer-session-bar {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #292929;
+  padding: 0 0 12px;
+  box-shadow: none;
+  border-radius: 0;
+}
+.desk-score { gap: 16px; color: #bbb; font-size: .75rem; }
+.desk-score span:first-child {
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  color: white;
+  font-weight: 500;
+}
+.desk .trainer-session-tools { gap: 6px; }
+.desk :is(.trainer-session-tools, .spot-tools) > button,
+.desk .trainer-motion-label select {
+  font-weight: 400;
+  font-size: .7rem;
+  letter-spacing: .04em;
+  min-height: 38px;
+  background: transparent;
+  color: #cfcfcf;
+  border: 1px solid #383838;
+  border-radius: 0;
+  box-shadow: none;
+}
+.desk :is(.trainer-session-tools, .spot-tools) > button svg { color: inherit; }
+.desk .trainer-session-tools > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 6px 12px;
+}
+.desk .trainer-session-tools .trainer-start-button {
+  background: transparent !important;
+  border-color: #383838 !important;
+}
+.desk .trainer-session-tools .trainer-start-button:hover { border-color: white !important; }
+.desk :is(.trainer-session-tools, .spot-tools) > button:is(:hover, [aria-expanded=true]) {
+  background: #171717;
+  border-color: white;
+  color: white;
+}
+.desk .trainer-workspace { display: flex; flex-direction: column; align-items: stretch; }
+.desk .trainer-control-panel { order: 0; }
+.desk .trainer-table-column { order: 1; gap: 8px; }
+.desk .trainer-range-panel { order: 2; }
+.desk :is(.trainer-range-panel, .trainer-control-panel, .trainer-feedback) {
+  border-radius: 0;
+  background: #111;
+  border-color: #333;
+  box-shadow: none;
+  min-width: 0;
+}
+.desk .trainer-spot > div:first-child > div:first-child > span {
+  font-family: inherit;
+  background: none;
+  color: #bbb;
+  border: none;
+  font-size: .6875rem;
+  padding: 0;
+  font-weight: 400;
+  letter-spacing: .07em;
+}
+.desk .spot-picker h3 {
+  font-size: clamp(.95rem, 1.28vw, 1.25rem);
+  letter-spacing: .015em;
+  color: white;
+  font-weight: 500;
+}
+.desk .spot-picker svg { color: white; }
+.desk [aria-label="Sequência de ações da mão"] > div:not(:last-child) {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: #ccc !important;
+}
+.desk .trainer-table-column .poker-table-stage {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  max-height: clamp(350px, 100dvh - 392px, 560px) !important;
+}
+.desk .poker-seat-label:not([data-seat-state=hero]) > div:first-of-type > span { display: none; }
+.desk .poker-seat-label[data-seat-state=folded] > div:last-child > span {
+  background: none !important;
+  color: #b7c4bf !important;
+  font-weight: 400;
+}
+.desk .trainer-feedback button { border-radius: 0; }
+.desk .trainer-actions button > span:nth-child(2) { font-size: .6875rem; opacity: .85; }
+@media (min-width: 640px) {
+  .desk .trainer-actions[data-count="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.desk .trainer-actions { margin: 8px auto 0; width: min(100%, 760px); }
+.desk .trainer-actions button:enabled {
+  background: transparent !important;
+  color: white !important;
+  border: 1px solid #777 !important;
+  box-shadow: none !important;
+}
+.desk .trainer-actions button:enabled:is(:hover,:focus-visible) {
+  background: white !important;
+  color: black !important;
+}
+.desk .trainer-actions button > span:first-child { font-weight: 500; letter-spacing: .05em; }
+.desk .trainer-actions button > span:first-child > span:first-child { display: none; }
+.desk .trainer-actions button:enabled > span { color: inherit; }
+
+@media (min-width: 1100px) {
+  .desk-training:has(.trainer-workspace[data-range-visible=true]) { width: min(100% - 48px, 1380px); }
+  .desk .trainer-workspace[data-range-visible=true] {
+    display: grid;
+    grid-template-areas: "table range";
+    grid-template-rows: auto;
+    grid-template-columns: minmax(0, 1fr) minmax(360px, 30%) !important;
+    align-items: start;
+  }
+  .desk [data-settings=true] .trainer-workspace[data-range-visible=true] {
+    grid-template-areas: "controls controls" "table range";
+  }
+}
+@media (max-width: 800px) {
+  .desk-training { width: calc(100% - 24px); padding-top: 14px; }
+  .desk-logo span, .desk-score span:first-child { display: none; }
+  .desk-score { gap: 6px; flex-wrap: wrap; font-size: .6875rem; }
+  .desk-header nav button { font-size: min(.6875rem, 4vw); letter-spacing: .1em; }
+  .desk :is(.trainer-session-tools, .spot-tools) > button { min-height: 40px; padding-inline: 8px; }
+  .desk .trainer-session-tools button > span { display: none; }
+  .desk .trainer-spot { align-items: flex-start; }
+  .desk .spot-tools { gap: 4px; }
+  .desk .spot-picker h3 { font-size: .84rem; line-height: 1.5; }
+  .desk .trainer-table-column .poker-table-stage { max-height: 460px !important; }
+}
+@media (max-height: 740px) and (min-width: 801px) {
+  .desk-training { padding-block: 8px; }
+  .desk .trainer-table-column { gap: 4px; }
+  .desk .trainer-experience .trainer-session-bar { padding-bottom: 6px; }
+  .desk .trainer-table-column .poker-table-stage { min-height: 330px; }
+}

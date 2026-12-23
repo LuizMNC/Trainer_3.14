@@ -2,17 +2,30 @@
 
 Aplicação web e desktop local para estudo **offline** e exclusivo de torneios **Multi-Table Tournament (MTT 8-Max, Ante 0,125 BB)**, desenvolvida por **Luiz Miguel N. C.** com arquitetura **Next.js 15 + React 19 + TypeScript**, pipeline **Python + SQLite** para histórico e replay de mãos e iniciador Windows nativo (`TreinerLM` / `π`).
 
-> **Escopo de Uso e Integridade:** Ferramenta estritamente voltada a revisão pós-sessão e treinamento offline de MTT. Não possui captura de tela, leitura de mesas ao vivo, HUD nem assistência em tempo real (anti-RTA).
+## Treinar e consultar tabelas
+
+A página inicial tem duas abas. É possível salvar um favorito do navegador para cada uma.
+
+- **Treinar** (`/#treinar`) abre a mesa. Clique no nome do cenário para trocar de exercício. Use **Filtros** para configurar a sessão.
+- **Tabelas** (`/#tabelas`) reúne 216 cenários de pré-flop. Escolha stack, posição e cenário. Clique em uma das 169 mãos ou use as setas para consultar as frequências. O navegador lembra a última seleção quando o armazenamento local está disponível.
+
+**Treinar cenário** abre um exercício da tabela escolhida. A mão do exercício é sorteada. As frequências de pré-flop não representam uma estimativa de lucro.
+
+Durante partidas, use as tabelas apenas em jogos particulares com permissão explícita do grupo. A consulta é manual. A aplicação não captura a tela, não lê a mesa nem executa ações no jogo.
 
 ---
 
-## Revisão das decisões de treino
+## Referência da versão completa
+
+As seções a seguir documentam os módulos preservados no código. A interface simplificada exibe somente Treinar e Tabelas.
+
+### Revisão das decisões de treino
 
 Em **Estatísticas → Evolução do treino**, selecione uma mão para conferir posição, stack, ação escolhida e classificação. Use **Anteriores** e **Recentes** para navegar em grupos de até dez decisões, em ordem cronológica. **Treinar este spot** abre o cenário para uma nova tentativa. A mão sorteada pode mudar.
 
 O painel considera apenas decisões MTT avaliadas. Mãos sem solução ficam fora da contagem e o histórico original é preservado. A aderência ao mix é calculada por cenário, mão e distribuição de referência, antes de qualquer arredondamento visual. Essa métrica descreve frequências de ação e não estima lucro.
 
-## Principais Módulos (7 Domínios)
+### Principais módulos da versão completa
 
 1. **Treinar** (`Modo Trainer` + `Treiner Limpo`):
    - **Modo Trainer (`TrainerView`):** Prática com solução GTO pós-flop verificada no TexasSolver (`Ah Kd 7c`, `BTN vs BB SRP 30BB chipEV`), importação de bundles JSON (`SolverAdapter v1.1` / TexasSolver CLI / CSV do Desktop Postflop), randomizador RNG `[1..100]`, filtro de dificuldade e submodo de **Treinos Interativos & Daily Dose** (6 modos: Daily Dose, Construtor 13×13, Pot Odds/MDF, Blockers, Comparador de Sizings e C-Bet Flop).

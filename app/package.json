@@ -13,6 +13,7 @@
     "test:ai:live": "node scripts/test-ai-live.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/unbounded": "^5.3.1",
     "@google/genai": "^2.29.1",
     "lucide-react": "^0.511.0",
     "next": "^15.3.0",

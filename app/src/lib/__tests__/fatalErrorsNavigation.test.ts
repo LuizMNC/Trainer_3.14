@@ -46,6 +46,37 @@ const { FatalErrorsView } = await import("../../components/FatalErrorsView.tsx")
 const { FatalErrorQuiz } = await import("../../components/FatalErrorQuiz.tsx");
 const { FatalErrorCalculator } = await import("../../components/FatalErrorCalculator.tsx");
 const { StatsView } = await import("../../components/StatsView.tsx");
+const { StudyDesk } = await import("../../components/StudyDesk.tsx");
+const { QuickCharts } = await import("../../components/QuickCharts.tsx");
+
+describe("Interface simplificada de estudo MTT", () => {
+  it("limita a navegação principal ao treino e à consulta", () => {
+    const markup = renderToStaticMarkup(createElement(StudyDesk, {
+      spots: [], realSolvedSpots: [], authEnabled: false,
+    }));
+    const nav = markup.split('<nav aria-label="Principal">')[1].split("</nav>")[0];
+    assert.equal(nav.match(/<button/g)?.length, 2);
+    assert.match(nav, /aria-current="page">Treinar/);
+    assert.match(nav, />Tabelas</);
+  });
+
+  it("mostra as 169 mãos da abertura do BTN em 30 BB com uma única parada de Tab", () => {
+    const { spots } = JSON.parse(readFileSync("src/data/ranges_gto.json", "utf8"));
+    const markup = renderToStaticMarkup(createElement(QuickCharts, { spots, onTrain() {} }));
+    const matrix = markup.split('aria-label="Matriz de mãos. Use as setas para navegar.">')[1].split("</div>")[0];
+    assert.equal(matrix.match(/<button/g)?.length, 169);
+    assert.equal(matrix.match(/tabindex="0"/gi)?.length, 1);
+    assert.match(matrix, /aria-label="AJs, [^"]+" aria-pressed="true"/);
+    assert.match(markup, /BTN · 30 BB/);
+    assert.match(markup, /Treinar cenário/);
+  });
+
+  it("informa quando não há tabelas para consultar", () => {
+    const markup = renderToStaticMarkup(createElement(QuickCharts, { spots: [], onTrain() {} }));
+    assert.match(markup, /Não há tabelas MTT disponíveis/);
+    assert.doesNotMatch(markup, /Treinar cenário/);
+  });
+});
 
 describe("Fase 1 — Navegação e renderização dos componentes reais", () => {
   it("mostra as 10 últimas decisões avaliadas em ordem cronológica, sem incluir mãos sem solução", () => {

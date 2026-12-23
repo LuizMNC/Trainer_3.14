@@ -105,6 +105,7 @@ import {
 export type SelfReviewTag = "revisar_agora" | "preciso_praticar" | "ja_compreendi";
 
 export interface TrainerViewProps {
+  minimal?: boolean;
   canonicalSpots: CanonicalSpot[];
   apiKey: string;
   model: string;
@@ -232,6 +233,7 @@ function getFriendlyVerdictPtBr(res: DrillEvaluationResult): {
 const SELF_REVIEW_STORAGE_KEY = "poker_trainer_self_review_tags_v1";
 
 export function TrainerView({
+  minimal = false,
   canonicalSpots,
   apiKey,
   model,
@@ -278,7 +280,7 @@ export function TrainerView({
   const [openWhyPanel, setOpenWhyPanel] = useState(false);
   const [openMathPanel, setOpenMathPanel] = useState(false);
   const [openSourcePanel, setOpenSourcePanel] = useState(false);
-  const [showRangePanel, setShowRangePanel] = useState(true);
+  const [showRangePanel, setShowRangePanel] = useState(!minimal);
   const [showLeftMeta, setShowLeftMeta] = useState(false);
   const [showLeftFilters, setShowLeftFilters] = useState(true);
   const [showLeftConfidence, setShowLeftConfidence] = useState(false);
@@ -1477,6 +1479,7 @@ export function TrainerView({
     <TrainingViewport active={isTraining} onClose={stopTraining}>
       <div
         className={`trainer-experience flex flex-col gap-4 ${isTraining ? "trainer-focus" : ""}`}
+        data-settings={showTrainingSettings}
         data-motion={motion}
       >
         {/* Barra Superior Compacta: Alternador Mesa de Decisão vs Treinos Interativos & Sessão */}
@@ -1492,7 +1495,14 @@ export function TrainerView({
               </h2>
             </div>
 
-            {!isTraining && (
+            {minimal && !isTraining && (
+              <div className="desk-score" aria-label="Progresso da sessão">
+                <span>Treino MTT</span>
+                <span>{sessionTotal} {sessionTotal === 1 ? "mão" : "mãos"}</span>
+                {sessionTotal > 0 && <span>{sessionRight} {sessionRight === 1 ? "acerto" : "acertos"}</span>}
+              </div>
+            )}
+            {!minimal && !isTraining && (
               <div className="trainer-modes">
                 <button
                   type="button"
@@ -1526,6 +1536,11 @@ export function TrainerView({
           </div>
 
           <div className="trainer-session-tools">
+            {minimal && !isTraining && (
+              <button type="button" aria-expanded={showTrainingSettings} onClick={() => setShowTrainingSettings(!showTrainingSettings)}>
+                <SlidersHorizontal size={16} aria-hidden /> Filtros
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setShowAppearancePanel((open) => !open)}
@@ -1539,14 +1554,14 @@ export function TrainerView({
               title="Personalizar cores da mesa, estilos de cartas e fichas"
             >
               <Palette className="w-3.5 h-3.5 text-[#EF4444]" />
-              <span>Personalizar mesa</span>
+              <span>{minimal ? "Mesa" : "Personalizar mesa"}</span>
               <span
                 className="w-3 h-3 rounded-full border border-white/30 shrink-0"
                 style={{ backgroundColor: tableAppearance.feltColor }}
                 aria-hidden="true"
               />
             </button>
-            <label className="trainer-motion-label">
+            {(!minimal || showTrainingSettings) && <label className="trainer-motion-label">
               <span>Animações</span>
               <select
                 aria-label="Velocidade das animações"
@@ -1559,7 +1574,7 @@ export function TrainerView({
                 <option value="fast">Rápidas</option>
                 <option value="off">Desligadas</option>
               </select>
-            </label>
+            </label>}
             {isTraining ? (
               <>
                 <button
@@ -1985,7 +2000,7 @@ export function TrainerView({
               }`}
             >
               {/* COLUNA ESQUERDA: Controles Recolhíveis + Placar da Sessão */}
-              <aside
+              {(!minimal || showTrainingSettings) && <aside
                 className="trainer-control-panel order-2 lg:col-span-2 xl:col-span-1 xl:order-1 flex flex-col gap-3 rounded-2xl bg-[#0A0E17] border border-[#1E293B] p-3.5 shadow-lg"
                 aria-label="Controles e Estatísticas da Sessão"
               >
@@ -2467,7 +2482,7 @@ export function TrainerView({
                     </>
                   )}
                 </div>
-              </aside>
+              </aside>}
 
               {/* COLUNA CENTRAL: Mesa + Botões de Ação + Feedback Enxuto Pós-Decisão */}
               <div className="trainer-table-column order-1 xl:order-2 flex flex-col gap-3 min-w-0">
@@ -2499,6 +2514,9 @@ export function TrainerView({
                         }}
                         className="spot-select"
                       >
+                        {minimal && !filteredSpots.some((s) => s.spotId === currentSpot.spotId) && (
+                          <option value={currentSpot.spotId}>{currentSpot.name}</option>
+                        )}
                         {filteredSpots.map((s) => (
                           <option key={s.spotId} value={s.spotId}>
                             {s.name}
@@ -2620,7 +2638,7 @@ export function TrainerView({
                                   ? ` (${evVal >= 0 ? "+" : ""}${evVal.toFixed(2)} ${currentSpot.referenceStrategy.evUnit})`
                                   : ""
                               }`
-                            : `Tecla ${idx + 1}`}
+                            : evaluation ? "—" : `Tecla ${idx + 1}`}
                         </span>
                       </button>
                     );
@@ -2811,7 +2829,7 @@ export function TrainerView({
                       </div>
 
                       {/* Botões TheNerdEinsten */}
-                      <div className="flex flex-wrap items-center gap-1.5">
+                      {!minimal && <div className="flex flex-wrap items-center gap-1.5">
                         <button
                           type="button"
                           onClick={askCoach}
@@ -2836,7 +2854,7 @@ export function TrainerView({
                             Enviar mão para análise pós-sessão
                           </button>
                         )}
-                      </div>
+                      </div>}
                     </div>
 
                     {/* BOTÕES DE REVELAÇÃO PROGRESSIVA (Sob Demanda) */}
@@ -3088,7 +3106,7 @@ export function TrainerView({
                       </div>
                     )}
 
-                    {coachError && (
+                    {!minimal && coachError && (
                       <div className="rounded-xl bg-rose-950/80 border border-rose-700/70 p-3 text-xs text-rose-200 flex items-center justify-between gap-2">
                         <span>{coachError}</span>
                         <button
